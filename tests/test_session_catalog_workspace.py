@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-import project_session_catalog as catalog
+from blatero import project_session_catalog as catalog
 
 
 @pytest.mark.parametrize("text", [

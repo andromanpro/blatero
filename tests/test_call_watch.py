@@ -7,7 +7,7 @@ import urllib.error
 
 import pytest
 
-import call_watch as watch
+from blatero import call_watch as watch
 
 
 SETTINGS = {"call_auto_telemost": True, "call_auto_talk": True, "call_auto_record_acknowledged": True}
@@ -71,7 +71,7 @@ def test_microphone_detection_excludes_idle_stale_dead_and_other_apps(monkeypatc
 
 
 def test_login_registration_is_quoted_and_disabled_setting_removes_it(tmp_path, monkeypatch):
-    import config
+    from blatero import config
     registry = MagicMock()
     monkeypatch.setitem(sys.modules, "winreg", registry)
     monkeypatch.setattr(watch.sys, "platform", "win32")

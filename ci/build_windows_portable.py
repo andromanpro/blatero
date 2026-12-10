@@ -55,6 +55,7 @@ PORTABLE_APP_EXCLUDES = {
     "ci/release_step.py",
     "ci/check_public_content.py",
     "ci/check_secrets.py",
+    "ci/requirements-dev.txt",
 }
 PORTABLE_APP_EXCLUDE_PREFIXES = (
     "ci/portable_launcher/",
@@ -131,7 +132,7 @@ def _configure_runtime(runtime: Path) -> None:
     if not pth.is_file():
         raise ValueError("python312._pth is missing")
     pth.write_text(
-        "python312.zip\n.\n../app\n..\nLib/site-packages\nimport site\n",
+        "python312.zip\n.\n../app\n../app/src\n..\nLib/site-packages\nimport site\n",
         encoding="utf-8",
         newline="\n",
     )

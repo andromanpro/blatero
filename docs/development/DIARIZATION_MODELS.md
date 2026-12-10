@@ -6,7 +6,7 @@ Blatero использует CPU-контур `sherpa-onnx` и не отправ
 Модели устанавливаются в исключённую из Git папку `.models/`:
 
 ```powershell
-.\.venv\Scripts\python.exe speaker_diarization.py install-models
+.\.venv\Scripts\python.exe blatero_cli.py speaker_diarization install-models
 ```
 
 Загрузчик принимает только закреплённые файлы и проверяет SHA-256 до установки.
@@ -25,11 +25,11 @@ AMD Radeon в этом контуре не используется.
 ## Обработка архивной записи
 
 ```powershell
-.\.venv\Scripts\python.exe transcript_backfill.py sessions\<сессия> `
+.\.venv\Scripts\python.exe blatero_cli.py transcript_backfill sessions\<сессия> `
   --audio audio-me.wav --model small
-.\.venv\Scripts\python.exe speaker_diarization.py run sessions\<сессия> `
+.\.venv\Scripts\python.exe blatero_cli.py speaker_diarization run sessions\<сессия> `
   --audio audio-me.wav --speakers 4
-.\.venv\Scripts\python.exe speaker_diarization.py merge sessions\<сессия>
+.\.venv\Scripts\python.exe blatero_cli.py speaker_diarization merge sessions\<сессия>
 ```
 
 Последняя команда также создаёт `evidence.diarized.html`. Страница нужна для

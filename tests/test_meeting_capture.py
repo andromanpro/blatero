@@ -5,10 +5,10 @@ from unittest.mock import patch
 
 import pytest
 
-import meeting_capture as capture
-import panel
-from project_store import Store
-import session_schema
+from blatero import meeting_capture as capture
+from blatero import panel
+from blatero.project_store import Store
+from blatero import session_schema
 
 
 @pytest.fixture
@@ -31,7 +31,7 @@ def example(tmp_path):
 def test_context_is_added_to_live_session_and_next_prompt(example, tmp_path):
     store, sdir, project, task = example
     before = {p.name: p.read_bytes() for p in sdir.iterdir() if p.suffix in {".wav", ".md"}}
-    with patch("llm.chat", side_effect=AssertionError("local context must stay local")):
+    with patch("blatero.llm.chat", side_effect=AssertionError("local context must stay local")):
         prepared = capture.prepare(store, tmp_path, sdir, {"name": "Проверка печати", "project_id": project["id"], "task_id": task["id"]})
         capture.apply(store, tmp_path, sdir, prepared, origin="manual")
     assert "203 DPI" in panel.copilot.meeting_context(sdir)
@@ -81,7 +81,7 @@ def topic(sdir, project_id=None, **changes):
 
 def test_recognize_and_create_card_are_grounded_and_idempotent(example):
     store, sdir, project, _ = example
-    with patch("llm.chat", return_value=json.dumps(topic(sdir, project["id"]))):
+    with patch("blatero.llm.chat", return_value=json.dumps(topic(sdir, project["id"]))):
         recognized = capture.recognize(store, sdir)
     identity = capture.task_from_topic(store, sdir, recognized)
     assert capture.task_from_topic(store, sdir, recognized) == identity
@@ -93,7 +93,7 @@ def test_recognize_and_create_card_are_grounded_and_idempotent(example):
 @pytest.mark.parametrize("changes", [{"evidence": "not in transcript" * 8}, {"project_id": str(uuid.uuid4())}, {"task_id": str(uuid.uuid4())}, {"title": ""}])
 def test_invalid_model_topic_cannot_create_a_card(example, changes):
     store, sdir, _, _ = example
-    with patch("llm.chat", return_value=json.dumps(topic(sdir, **changes))), pytest.raises(ValueError):
+    with patch("blatero.llm.chat", return_value=json.dumps(topic(sdir, **changes))), pytest.raises(ValueError):
         capture.recognize(store, sdir)
     assert len(store.tasks()) == 1
 
@@ -101,13 +101,13 @@ def test_invalid_model_topic_cannot_create_a_card(example, changes):
 def test_short_transcript_never_calls_model(example):
     store, sdir, _, _ = example
     (sdir / "transcript.md").write_text("Добрый день", encoding="utf-8")
-    with patch("llm.chat", side_effect=AssertionError("no model")), pytest.raises(ValueError, match="мало"):
+    with patch("blatero.llm.chat", side_effect=AssertionError("no model")), pytest.raises(ValueError, match="мало"):
         capture.recognize(store, sdir)
 
 
 def test_truncated_topic_cannot_create_a_card(example):
     store, sdir, _, _ = example
-    with patch("llm.chat", return_value=json.dumps(topic(sdir))[:-5]), pytest.raises(ValueError):
+    with patch("blatero.llm.chat", return_value=json.dumps(topic(sdir))[:-5]), pytest.raises(ValueError):
         capture.recognize(store, sdir)
     assert len(store.tasks()) == 1
 
@@ -152,7 +152,7 @@ def test_automatic_topic_creates_task_and_connects_it_to_the_same_recording(exam
     messages = []
     async def broadcast(message):
         messages.append(message)
-    with patch("llm.chat", return_value=json.dumps(topic(sdir, project["id"]))), patch.object(panel, "broadcast", broadcast), patch.object(panel, "init_payload", return_value={"type": "init"}):
+    with patch("blatero.llm.chat", return_value=json.dumps(topic(sdir, project["id"]))), patch.object(panel, "broadcast", broadcast), patch.object(panel, "init_payload", return_value={"type": "init"}):
         asyncio.run(panel.do_capture_context(job, {"recognize": True}, automatic=True))
     meta = json.loads((sdir / "meta.json").read_text(encoding="utf-8"))
     assert meta["capture_context_origin"] == "conversation"

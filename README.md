@@ -1082,27 +1082,22 @@ embeddings; уже подтверждённые исторические отч�
 описан в [руководстве по тестированию](docs/wiki/Pilot-Testing.md).
 
 ```powershell
-.\.venv\Scripts\python.exe -m compileall -q -x "\\.venv|sessions" .
-.\.venv\Scripts\python.exe -m coverage run -m unittest discover -v
-.\.venv\Scripts\python.exe -m coverage report
-.\.venv\Scripts\python.exe -m coverage xml
-node ci\ui_e2e.mjs
+.\.venv\Scripts\python.exe -m pip install -r ci/requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe ci/check_layout.py
+.\.venv\Scripts\python.exe ci/check_public_content.py
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-Инструменты разработки устанавливаются из `requirements-dev.txt`. Локальный
-SonarQube поднимается только на время анализа; после сканирования остановите его
-compose-стек, чтобы Sonar и PostgreSQL не занимали память постоянно.
-
-Аппаратный smoke-test `test_roundtrip.py` запускается отдельно: он включает звук,
-микрофон и облачный SpeechKit. Локальный Whisper можно проверить без отправки
-аудио наружу выбором соответствующего режима в настройках.
+Порядок добавления файлов описан в [карте исходников](docs/development/README.md).
+Локальный Whisper можно проверить без отправки аудио наружу выбором
+соответствующего режима в настройках.
 
 Нативный AEC3 можно проверить без микрофона и облака:
 
 ```powershell
-.\.venv\Scripts\python.exe native_aec.py status
-.\.venv\Scripts\python.exe native_aec.py smoke
+.\.venv\Scripts\python.exe blatero_cli.py native_aec status
+.\.venv\Scripts\python.exe blatero_cli.py native_aec smoke
 ```
 
 Исходный код и закреплённый релиз sidecar указаны в

@@ -181,6 +181,8 @@ namespace Blatero.PortableLauncher
             var ok = true;
             ok &= CheckFile(ref report, Path.Combine(app, "panel.py"), "app\\panel.py");
             ok &= CheckFile(ref report, Path.Combine(app, "startup.py"), "app\\startup.py");
+            ok &= CheckFile(ref report, Path.Combine(app, "blatero_cli.py"), "app\\blatero_cli.py");
+            ok &= CheckFile(ref report, Path.Combine(app, "src", "blatero", "panel.py"), "app\\src\\blatero\\panel.py");
             ok &= CheckFile(ref report, Path.Combine(app, "start_blatero.cmd"), "app\\start_blatero.cmd");
             ok &= CheckFile(ref report, runtime, "runtime\\python.exe");
             ok &= CheckFile(ref report, docs, "docs\\wiki\\Home.html");

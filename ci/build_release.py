@@ -18,8 +18,9 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 try:  # module import in tests and direct ``python ci/build_release.py``
-    from ci import generate_sbom
+    from ci import check_layout, generate_sbom
 except ModuleNotFoundError:  # pragma: no cover - direct script path
+    import check_layout
     import generate_sbom
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,25 +30,23 @@ RUNTIME_ROOT_FILES = {
     "requirements.lock", "requirements-portable.txt", "requirements-chatterbox.txt", "requirements-video.txt",
     "start_blatero.cmd", "install_blatero.cmd", "release_public_key.pem",
     "project-agent-event.schema.json",
+    "blatero_cli.py", "ci/requirements-dev.txt",
+} | {f'{command}.py' for command in check_layout.COMPATIBILITY}
+RUNTIME_CI_FILES = {
+    'ci/__init__.py', 'ci/build_release.py', 'ci/build_windows_portable.py',
+    'ci/check_public_content.py', 'ci/check_layout.py', 'ci/check_secrets.py',
+    'ci/generate_sbom.py', 'ci/offline_help.py', 'ci/generate_release_key.py',
+    'ci/release_step.py',
 }
 RUNTIME_PREFIXES = (
     "assets/",
     "templates/",
-    "ci/__init__.py",
-    "ci/build_release.py",
-    "ci/build_windows_portable.py",
-    "ci/check_public_content.py",
-    "ci/check_secrets.py",
-    "ci/generate_sbom.py",
-    "ci/offline_help.py",
-    "ci/generate_release_key.py",
     "ci/portable_launcher/",
-    "ci/release_step.py",
     "docs/legal/",
     "docs/wiki/",
     "docs/development/",
+    check_layout.SOURCE_PREFIX,
 )
-DEVELOPMENT_ONLY = {"test_roundtrip.py", "debug_two_channels.py", "devices_check.py"}
 
 
 def _tracked_files() -> list[str]:
@@ -64,11 +63,9 @@ def _tracked_files() -> list[str]:
 
 
 def _runtime_file(name: str) -> bool:
-    path = PurePosixPath(name)
-    return name not in DEVELOPMENT_ONLY and (
-        len(path.parts) == 1 and (name.endswith(".py") or name in RUNTIME_ROOT_FILES)
-        or any(name.startswith(prefix) for prefix in RUNTIME_PREFIXES)
-    )
+    if name.startswith(check_layout.SOURCE_PREFIX):
+        return name.endswith('.py')
+    return name in RUNTIME_ROOT_FILES or name in RUNTIME_CI_FILES or name.startswith(RUNTIME_PREFIXES)
 
 
 def validate_runtime_inventory(names: list[str], *, root: Path | None = None) -> list[str]:
@@ -78,8 +75,11 @@ def validate_runtime_inventory(names: list[str], *, root: Path | None = None) ->
     this check, including direct invocations which bypass release_step.
     """
     root = root or ROOT
+    findings = check_layout.check_paths(root, names)
+    if findings:
+        raise ValueError('Repository layout rejected: ' + '; '.join(findings))
     runtime = {name for name in names if _runtime_file(name)}
-    missing = set()
+    missing = {'blatero_cli.py', 'src/blatero/__init__.py', 'src/blatero/app_paths.py'} - runtime
     for name in sorted(runtime):
         file = root / name
         if not file.is_file() or file.is_symlink():
@@ -104,6 +104,8 @@ def validate_runtime_inventory(names: list[str], *, root: Path | None = None) ->
                         if (root / 'assets' / node.value).is_file():
                             candidates.add(node.value)
                 for module in modules:
+                    if module == 'blatero' or module.startswith('blatero.'):
+                        module = 'src.' + module
                     for relative in (module.replace('.', '/') + '.py', module.replace('.', '/') + '/__init__.py'):
                         if (root / relative).is_file() and relative not in runtime:
                             missing.add(relative)

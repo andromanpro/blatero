@@ -1,0 +1,17 @@
+name: Repository layout
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python ci/check_layout.py
+      - run: python ci/check_public_content.py

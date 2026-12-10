@@ -119,6 +119,11 @@ See [privacy and data flows](PRIVACY.md).
 
 ## Development status
 
+The Python application lives in `src/blatero/`. Run a command from a checkout
+with `python blatero_cli.py COMMAND [ARGS]`. Existing launcher and hook paths
+remain available. The [source map and repository layout rules](docs/development/README.md)
+describe where to add code, tests, and build files.
+
 The [public Windows portable build](https://github.com/andromanpro/blatero/releases/tag/v1.0.2-rc.9)
 is a preview, not a stable release. The release page lists the checks performed
 and explains the difference between the project signature and Windows publisher signing.

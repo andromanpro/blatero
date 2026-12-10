@@ -60,7 +60,7 @@
 ## Восстановление Markdown
 
 ```powershell
-.\.venv\Scripts\python.exe transcript_events.py rebuild `
+.\.venv\Scripts\python.exe blatero_cli.py transcript_events rebuild `
   sessions\<сессия>\transcript.jsonl
 ```
 
@@ -70,7 +70,7 @@
 Историческую сессию можно импортировать без изменения исходного Markdown и WAV:
 
 ```powershell
-.\.venv\Scripts\python.exe transcript_events.py migrate `
+.\.venv\Scripts\python.exe blatero_cli.py transcript_events migrate `
   sessions\<сессия>\transcript.md
 ```
 
@@ -85,7 +85,7 @@ timestamp сохраняются в `legacy_line` и `legacy_timestamp`. Сущ�
 отправки аудио во внешние сервисы:
 
 ```powershell
-.\.venv\Scripts\python.exe transcript_backfill.py sessions\<сессия> `
+.\.venv\Scripts\python.exe blatero_cli.py transcript_backfill sessions\<сессия> `
   --audio audio-me.wav --model small
 ```
 
@@ -97,10 +97,10 @@ timestamp сохраняются в `legacy_line` и `legacy_timestamp`. Сущ�
 Модели разделения говорящих устанавливаются один раз, локально:
 
 ```powershell
-.\.venv\Scripts\python.exe speaker_diarization.py install-models
-.\.venv\Scripts\python.exe speaker_diarization.py run sessions\<сессия> `
+.\.venv\Scripts\python.exe blatero_cli.py speaker_diarization install-models
+.\.venv\Scripts\python.exe blatero_cli.py speaker_diarization run sessions\<сессия> `
   --audio audio-me.wav --speakers 4
-.\.venv\Scripts\python.exe speaker_diarization.py merge sessions\<сессия>
+.\.venv\Scripts\python.exe blatero_cli.py speaker_diarization merge sessions\<сессия>
 ```
 
 Загрузчик проверяет закреплённые SHA-256. Обработка выполняется на CPU через
@@ -156,7 +156,7 @@ SRT/VTT/JSON. Источник выбирается явно либо опред
 Черновик ручной разметки создаётся из первичного журнала:
 
 ```powershell
-.\.venv\Scripts\python.exe transcript_eval.py init `
+.\.venv\Scripts\python.exe blatero_cli.py transcript_eval init `
   sessions\<сессия>\transcript.jsonl `
   sessions\<сессия>\transcript.reference.jsonl
 ```
@@ -167,7 +167,7 @@ SRT/VTT/JSON. Источник выбирается явно либо опред
 JSON-патче, где ключом служит `sequence`:
 
 ```powershell
-.\.venv\Scripts\python.exe transcript_eval.py annotate `
+.\.venv\Scripts\python.exe blatero_cli.py transcript_eval annotate `
   sessions\<сессия>\transcript.reference.jsonl `
   sessions\<сессия>\transcript.reference.patch.json
 ```
@@ -176,10 +176,10 @@ JSON-патче, где ключом служит `sequence`:
 другие служебные идентификаторы. После ручной проверки:
 
 ```powershell
-.\.venv\Scripts\python.exe transcript_eval.py finalize `
+.\.venv\Scripts\python.exe blatero_cli.py transcript_eval finalize `
   sessions\<сессия>\transcript.reference.jsonl
 
-.\.venv\Scripts\python.exe transcript_eval.py score-dir sessions
+.\.venv\Scripts\python.exe blatero_cli.py transcript_eval score-dir sessions
 ```
 
 `score-dir` одной командой считает WER, DER, JER, ошибку/покрытие физического
@@ -190,9 +190,9 @@ JSON-патче, где ключом служит `sequence`:
 Для локальной проверки текста и аудио строится автономная временная шкала:
 
 ```powershell
-.\.venv\Scripts\python.exe evidence.py sessions\<сессия>
-.\.venv\Scripts\python.exe evidence.py sessions\<сессия> --reference
-.\.venv\Scripts\python.exe evidence.py sessions\<сессия> `
+.\.venv\Scripts\python.exe blatero_cli.py evidence sessions\<сессия>
+.\.venv\Scripts\python.exe blatero_cli.py evidence sessions\<сессия> --reference
+.\.venv\Scripts\python.exe blatero_cli.py evidence sessions\<сессия> `
   --journal transcript.local.diarized.jsonl --output evidence.diarized.html
 ```
 

@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, patch
 
-import knowledge_collect as collect
-import knowledge_worker
+from blatero import knowledge_collect as collect
+from blatero import knowledge_worker
 
 
 class SourcePathTests(unittest.TestCase):
@@ -131,28 +131,28 @@ class WorkerScheduleTests(unittest.TestCase):
             self.assertEqual(ran.call_count, 1)
 
     def test_long_board_sweep_waits_after_completion(self):
-        self.check_completion_interval('last_board', 'knowledge_collect.mirror_board', 60)
+        self.check_completion_interval('last_board', 'blatero.knowledge_collect.mirror_board', 60)
 
     def test_long_document_scan_waits_after_completion(self):
-        self.check_completion_interval('last_scan', 'knowledge_collect.scan_documents', 180)
+        self.check_completion_interval('last_scan', 'blatero.knowledge_collect.scan_documents', 180)
 
     def test_long_session_discovery_waits_after_completion(self):
-        self.check_completion_interval('last_sessions', 'knowledge_collect.discover_sessions', 180)
+        self.check_completion_interval('last_sessions', 'blatero.knowledge_collect.discover_sessions', 180)
 
     def test_long_git_snapshot_waits_after_completion(self):
-        self.check_completion_interval('last_git', 'knowledge_worker.snapshot_git', 300)
+        self.check_completion_interval('last_git', 'blatero.knowledge_worker.snapshot_git', 300)
 
     def test_failed_board_sweep_waits_before_retry(self):
-        self.check_completion_interval('last_board', 'knowledge_collect.mirror_board', 60, fails=True)
+        self.check_completion_interval('last_board', 'blatero.knowledge_collect.mirror_board', 60, fails=True)
 
     def test_failed_git_snapshot_waits_before_retry(self):
-        self.check_completion_interval('last_git', 'knowledge_worker.snapshot_git', 300, fails=True)
+        self.check_completion_interval('last_git', 'blatero.knowledge_worker.snapshot_git', 300, fails=True)
 
     def test_failed_document_scan_waits_before_retry(self):
-        self.check_completion_interval('last_scan', 'knowledge_collect.scan_documents', 180, fails=True)
+        self.check_completion_interval('last_scan', 'blatero.knowledge_collect.scan_documents', 180, fails=True)
 
     def test_failed_session_discovery_waits_before_retry(self):
-        self.check_completion_interval('last_sessions', 'knowledge_collect.discover_sessions', 180, fails=True)
+        self.check_completion_interval('last_sessions', 'blatero.knowledge_collect.discover_sessions', 180, fails=True)
 
 
 if __name__ == '__main__':
